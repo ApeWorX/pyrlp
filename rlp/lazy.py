@@ -119,13 +119,15 @@ class LazyList(Sequence):
                 raise TypeError("Step not supported")
             start = i.start
             stop = i.stop
-        else:
-            start = i
-            stop = i + 1
+            try:
+                while stop is None or len(self._elements) < stop:
+                    self.next()
+            except StopIteration:
+                assert self.index == self.end
+            return self._elements[start:stop]
 
-        if stop is None:
-            stop = self.end - 1
-
+        start = i
+        stop = i + 1
         try:
             while len(self._elements) < stop:
                 self.next()
@@ -133,10 +135,7 @@ class LazyList(Sequence):
             assert self.index == self.end
             raise IndexError("Index %s out of range" % i)
 
-        if isinstance(i, slice):
-            return self._elements[start:stop]
-        else:
-            return self._elements[start]
+        return self._elements[start]
 
     def __len__(self):
         if not self._len:
