@@ -119,3 +119,11 @@ def test_peek():
         with pytest.raises(IndexError):
             rlp.peek(nested, index)
     assert rlp.peek(nested, 2, CountableList(big_endian_int)) == (2, 3)
+
+
+def test_lazy_list_open_and_oversized_slices():
+    data = [b"hello", b"world"]
+    ll = rlp.decode_lazy(rlp.encode(data))
+    assert ll[:] == data
+    assert ll[1:] == [b"world"]
+    assert ll[:100] == data
